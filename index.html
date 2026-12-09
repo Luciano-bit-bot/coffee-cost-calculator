@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>咖啡店单杯成本计算器</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f5;color:#26332e;font-family:Arial,"Microsoft YaHei",sans-serif;padding:24px}
+.container{max-width:680px;margin:30px auto;background:white;padding:28px;border-radius:16px;box-shadow:0 5px 25px #0000000d}
+h1{margin:0;color:#176b52;font-size:26px}
+.sub{color:#78847e;margin:10px 0 25px;font-size:14px}
+h2{font-size:17px;border-left:4px solid #188565;padding-left:10px;margin-top:26px}
+label{display:block;font-size:14px;margin:15px 0 6px;color:#53625b}
+input{width:100%;padding:12px;border:1px solid #dce3df;border-radius:8px;font-size:16px}
+input:focus{outline:2px solid #8bc8b1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.results{background:#edf6f1;padding:18px;border-radius:12px;margin-top:20px}
+.result{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #d5e7dc}
+.result:last-child{border:0}
+.result strong{color:#147453}
+.big{font-size:25px;font-weight:bold;color:#147453}
+.note{font-size:12px;color:#89938e;line-height:1.8;margin-top:20px}
+button{background:#176b52;color:white;border:0;padding:12px 20px;border-radius:8px;margin-top:18px;font-size:15px;cursor:pointer}
+@media(max-width:500px){body{padding:10px}.container{padding:20px;margin:10px auto}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>☕ 咖啡店成本计算器</h1>
+<p class="sub">算清每一杯咖啡的成本，掌握真实毛利。</p>
+
+<h2>一、产品信息</h2>
+<label>咖啡产品名称</label>
+<input id="product" value="拿铁">
+
+<div class="grid">
+<div>
+<label>销售单价（元）</label>
+<input id="price" type="number" value="22" min="0" step="0.01">
+</div>
+<div>
+<label>每日预计销量（杯）</label>
+<input id="sales" type="number" value="50" min="0">
+</div>
+</div>
+
+<h2>二、原材料及包装成本</h2>
+<div class="grid">
+<div>
+<label>咖啡豆用量（克）</label>
+<input id="beans" type="number" value="18" min="0">
+</div>
+<div>
+<label>咖啡豆采购价（元/公斤）</label>
+<input id="beanPrice" type="number" value="100" min="0">
+</div>
+<div>
+<label>牛奶用量（毫升）</label>
+<input id="milk" type="number" value="200" min="0">
+</div>
+<div>
+<label>牛奶采购价（元/升）</label>
+<input id="milkPrice" type="number" value="12" min="0">
+</div>
+<div>
+<label>杯子及包装成本（元）</label>
+<input id="package" type="number" value="0.8" min="0" step="0.01">
+</div>
+<div>
+<label>其他耗材成本（元）</label>
+<input id="other" type="number" value="0" min="0" step="0.01">
+</div>
+</div>
+
+<h2>三、经营数据</h2>
+<label>每月营业天数</label>
+<input id="days" type="number" value="30" min="0">
+
+<div class="results">
+<div class="result"><span>咖啡豆成本</span><strong id="beanCost">¥1.80</strong></div>
+<div class="result"><span>牛奶成本</span><strong id="milkCost">¥2.40</strong></div>
+<div class="result"><span>包装及其他成本</span><strong id="packCost">¥0.80</strong></div>
+<div class="result"><span>单杯总成本</span><strong id="totalCost">¥5.00</strong></div>
+<div class="result"><span>单杯毛利</span><strong id="profit">¥17.00</strong></div>
+<div class="result"><span>毛利率</span><strong id="margin">77.27%</strong></div>
+<div class="result"><span>每日预计毛利</span><strong id="daily">¥850.00</strong></div>
+<div class="result"><span>每月预计毛利</span><strong id="monthly" class="big">¥25,500.00</strong></div>
+</div>
+
+<button onclick="calculate()">重新计算</button>
+<p class="note">说明：黄色输入区域可修改，计算结果自动更新。本工具计算的是毛利，不包含房租、人工、水电、平台佣金及设备折旧等经营费用。计算结果仅供经营测算参考。</p>
+</div>
+
+<script>
+const ids=["price","sales","beans","beanPrice","milk","milkPrice","package","other","days"];
+function num(id){return Math.max(0,Number(document.getElementById(id).value)||0)}
+function money(v){return "¥"+v.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function set(id,value){document.getElementById(id).textContent=value}
+function calculate(){
+const bean=num("beans")*num("beanPrice")/1000;
+const milk=num("milk")*num("milkPrice")/1000;
+const pack=num("package")+num("other");
+const cost=bean+milk+pack;
+const price=num("price");
+const profit=price-cost;
+const margin=price>0?profit/price*100:0;
+const daily=profit*num("sales");
+const monthly=daily*num("days");
+set("beanCost",money(bean));
+set("milkCost",money(milk));
+set("packCost",money(pack));
+set("totalCost",money(cost));
+set("profit",money(profit));
+set("margin",margin.toFixed(2)+"%");
+set("daily",money(daily));
+set("monthly",money(monthly));
+}
+ids.forEach(id=>document.getElementById(id).addEventListener("input",calculate));
+calculate();
+</script>
+</body>
+</html>
